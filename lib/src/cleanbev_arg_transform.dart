@@ -1,11 +1,24 @@
 import 'package:args/args.dart';
 
 class CleanbevArgResults {
+  /// The folder assets path that will be used for asset usage check.
   final String assetsPath;
+
+  /// flag that indicate to accept all deletions, by default it's false.
   final bool acceptAll;
+
+  /// a dry run flag indicate that the command results are only for checks
+  /// no deletions are made with this flag
   final bool dryRun;
+
+  /// the show help flag to show cleanbev command documentation and arguments
   final bool showHelp;
+
+  /// the argument to show cleanbev version
   final bool showVersion;
+
+  /// a string arg that indicate the output format, by default it's text
+  /// takes, Text or JSON
   final String outputFormat;
 
   CleanbevArgResults({
@@ -20,16 +33,25 @@ class CleanbevArgResults {
 
 /// Transforms command-line arguments into a [CleanbevArgResults] instance.
 class CleanbevArgTransform {
+  /// The folder assets path that will be used for asset usage check.
   static const _assetPathKey = 'assets-path';
 
+  /// flag that indicate to accept all deletions, by default it's false.
   static const _acceptAllKey = 'accept-all';
 
+  /// a dry run flag indicate that the command results are only for checks
+  /// no deletions are made with this flag
   static const _helpKey = 'help';
 
+  /// the show help flag to show cleanbev command documentation and arguments
   static const _dryRunKey = 'dry-run';
+
+  /// the argument to show cleanbev version
 
   static const _outputFormatKey = 'output-format';
 
+  /// a string arg that indicate the output format, by default it's text
+  /// takes, Text or JSON
   static const _versionKey = 'version';
 
   final _parser = ArgParser()
@@ -86,8 +108,7 @@ class CleanbevArgTransform {
           dryRun: false,
           showHelp: true,
           outputFormat: 'text',
-          showVersion: false
-        );
+          showVersion: false);
     } else if (rawResults[_versionKey] as bool) {
       return CleanbevArgResults(
           assetsPath: '',
