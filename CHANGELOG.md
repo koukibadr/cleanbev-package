@@ -1,3 +1,9 @@
+## 1.1.1
+
+### Improvement
+
+- Added documentation to all cleanbev arguments and flags
+
 ## 1.1.0
 
 ### Features
