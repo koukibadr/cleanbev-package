@@ -80,7 +80,8 @@ class AssetsListParser {
     final genFile = checkOnGenDirectory();
 
     final List<File> unusedAssets = [];
-    OutputFormatter outputFormatter = OutputFormatter(config.outputFormat);
+    OutputFormatter outputFormatter =
+        OutputFormatter(config.outputFormat, config.backupFolder != null);
 
     for (final asset in assetList) {
       if (!asset.existsSync()) {
@@ -92,13 +93,13 @@ class AssetsListParser {
           final assetName = getAssetNameInGen(asset);
           isUsed = checkAssetUsageInLib(assetName);
           if (!isUsed) {
-            final deleted = promptDeletionConfirmation(asset);
+            final deleted = await promptDeletionConfirmation(asset);
             if (deleted) {
               unusedAssets.add(asset);
             }
           }
         } else {
-          final deleted = promptDeletionConfirmation(asset);
+          final deleted = await promptDeletionConfirmation(asset);
           if (deleted) {
             unusedAssets.add(asset);
           }
@@ -155,7 +156,23 @@ class AssetsListParser {
     return assetGenName;
   }
 
-  bool promptDeletionConfirmation(File asset) {
+  Future<bool> moveAssetToBackup(File asset) async {
+    var backupFolder = fileSystem.directory(config.backupFolder);
+
+    if (!backupFolder.existsSync()) {
+      backupFolder = await backupFolder.create();
+    }
+    final assetName = asset.path.split('/').last;
+
+    asset.copy("${backupFolder.path}/$assetName");
+    asset.deleteSync();
+    return true;
+  }
+
+  Future<bool> promptDeletionConfirmation(File asset) async {
+    if (config.backupFolder != null) {
+      return await moveAssetToBackup(asset);
+    }
     if (config.dryRun) {
       return true;
     }

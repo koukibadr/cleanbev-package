@@ -21,6 +21,9 @@ class CleanbevArgResults {
   /// takes, Text or JSON
   final String outputFormat;
 
+  ///
+  final String? backupFolder;
+
   CleanbevArgResults({
     required this.assetsPath,
     required this.acceptAll,
@@ -28,6 +31,7 @@ class CleanbevArgResults {
     required this.showHelp,
     required this.showVersion,
     required this.outputFormat,
+    this.backupFolder,
   });
 }
 
@@ -53,6 +57,11 @@ class CleanbevArgTransform {
   /// a string arg that indicate the output format, by default it's text
   /// takes, Text or JSON
   static const _versionKey = 'version';
+
+  /// Folder path that will store all unused assets.
+  /// Instead of deletion, backup offers a safer deletion process.
+  /// By default it's null if you use this argument you need to provide the folder name or path
+  static const _backupFolder = 'backup';
 
   final _parser = ArgParser()
     ..addFlag(
@@ -94,7 +103,13 @@ class CleanbevArgTransform {
           'Specify the output format for the results. Can be used multiple times to specify multiple formats. Supported formats: json, yaml, text. Defaults to text.',
       allowed: ['json', 'text'],
       defaultsTo: 'text',
-    );
+    )
+    ..addOption(_backupFolder,
+        help:
+            """Folder path that will store all unused assets. Instead of deletion, 
+            backup offers a safer deletion process. 
+            By default it's null if you use this argument you need to provide the folder name or path""",
+        mandatory: false);
 
   String get usage => _parser.usage;
 
@@ -122,11 +137,13 @@ class CleanbevArgTransform {
       throw FormatException('The --assets-path argument is required.');
     }
     return CleanbevArgResults(
-        assetsPath: rawResults[_assetPathKey] as String,
-        acceptAll: rawResults[_acceptAllKey] as bool,
-        dryRun: rawResults[_dryRunKey] as bool,
-        showHelp: false,
-        outputFormat: rawResults[_outputFormatKey] as String,
-        showVersion: false);
+      assetsPath: rawResults[_assetPathKey] as String,
+      acceptAll: rawResults[_acceptAllKey] as bool,
+      dryRun: rawResults[_dryRunKey] as bool,
+      showHelp: false,
+      outputFormat: rawResults[_outputFormatKey] as String,
+      showVersion: false,
+      backupFolder: rawResults[_backupFolder] as String?,
+    );
   }
 }
