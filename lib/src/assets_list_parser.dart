@@ -14,23 +14,17 @@ class AssetsListParser {
 
   final fileSystem = LocalFileSystem();
 
-  Directory? backupFolder;
-  Directory? assetsFolder;
-
   /// Parses the assets directory and checks if the assets are used in the project.
   /// Throws an exception if the assets directory is not found or if any asset is not found.
   Future<void> parse() async {
-    assetsFolder = fileSystem.directory(config.assetsPath);
-
-    backupFolder = fileSystem.directory(config.backupFolder);
-
-    if (assetsFolder == null || assetsFolder?.existsSync() == false) {
+    final assetDirectory = fileSystem.directory(config.assetsPath);
+    if (!assetDirectory.existsSync()) {
       logError('Assets directory not found: ${config.assetsPath}');
       exit(1);
     }
 
-    final assetList = assetsFolder?.listSync(recursive: true) ?? [];
-
+    final assetList =
+        fileSystem.directory(config.assetsPath).listSync(recursive: true);
     final assetFiles = assetList.whereType<File>().toList();
     final imageList = assetFiles.where((file) => file.isImage()).toList();
 
@@ -86,10 +80,8 @@ class AssetsListParser {
     final genFile = checkOnGenDirectory();
 
     final List<File> unusedAssets = [];
-    OutputFormatter outputFormatter = OutputFormatter(
-      config.outputFormat,
-      config.backupFolder != null,
-    );
+    OutputFormatter outputFormatter =
+        OutputFormatter(config.outputFormat, config.backupFolder != null);
 
     for (final asset in assetList) {
       if (!asset.existsSync()) {
@@ -165,12 +157,14 @@ class AssetsListParser {
   }
 
   Future<bool> moveAssetToBackup(File asset) async {
-    if (backupFolder?.existsSync() == false) {
-      backupFolder = await backupFolder?.create();
+    var backupFolder = fileSystem.directory(config.backupFolder);
+
+    if (!backupFolder.existsSync()) {
+      backupFolder = await backupFolder.create();
     }
     final assetName = asset.path.split('/').last;
 
-    asset.copy("${backupFolder?.path}/$assetName");
+    asset.copy("${backupFolder.path}/$assetName");
     asset.deleteSync();
     return true;
   }
