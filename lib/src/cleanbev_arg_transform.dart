@@ -1,4 +1,5 @@
 import 'package:args/args.dart';
+import 'package:cleanbev/src/restore_command_parser.dart';
 
 class CleanbevArgResults {
   /// The folder assets path that will be used for asset usage check.
@@ -24,6 +25,9 @@ class CleanbevArgResults {
   ///
   final String? backupFolder;
 
+  /// The parsed `restore` command arguments, null when the command is not used.
+  final RestoreCommandParser? restoreCommand;
+
   CleanbevArgResults({
     required this.assetsPath,
     required this.acceptAll,
@@ -32,6 +36,7 @@ class CleanbevArgResults {
     required this.showVersion,
     required this.outputFormat,
     this.backupFolder,
+    this.restoreCommand,
   });
 }
 
@@ -63,7 +68,10 @@ class CleanbevArgTransform {
   /// By default it's null if you use this argument you need to provide the folder name or path
   static const _backupFolder = 'backup';
 
+  static const _restoreCommand = 'restore';
+
   final _parser = ArgParser()
+    ..addCommand(_restoreCommand, RestoreArgTransform().parser)
     ..addFlag(
       _helpKey,
       abbr: 'h',
@@ -104,12 +112,14 @@ class CleanbevArgTransform {
       allowed: ['json', 'text'],
       defaultsTo: 'text',
     )
-    ..addOption(_backupFolder,
-        help:
-            """Folder path that will store all unused assets. Instead of deletion, 
+    ..addOption(
+      _backupFolder,
+      help:
+          """Folder path that will store all unused assets. Instead of deletion, 
             backup offers a safer deletion process. 
             By default it's null if you use this argument you need to provide the folder name or path""",
-        mandatory: false);
+      mandatory: false,
+    );
 
   String get usage => _parser.usage;
 
@@ -136,6 +146,10 @@ class CleanbevArgTransform {
     if (rawResults[_assetPathKey] == null) {
       throw FormatException('The --assets-path argument is required.');
     }
+    final command = rawResults.command;
+    final restoreCommand = command != null && command.name == _restoreCommand
+        ? RestoreArgTransform.fromArgResults(command)
+        : null;
     return CleanbevArgResults(
       assetsPath: rawResults[_assetPathKey] as String,
       acceptAll: rawResults[_acceptAllKey] as bool,
@@ -144,6 +158,7 @@ class CleanbevArgTransform {
       outputFormat: rawResults[_outputFormatKey] as String,
       showVersion: false,
       backupFolder: rawResults[_backupFolder] as String?,
+      restoreCommand: restoreCommand,
     );
   }
 }

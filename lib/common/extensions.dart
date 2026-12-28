@@ -13,4 +13,6 @@ extension FileExtensions on File {
     ];
     return imageExtensions.any((ext) => path.toLowerCase().endsWith(ext));
   }
+
+  String get fileName => path.split('/').last;
 }
