@@ -1,5 +1,6 @@
 import 'package:cleanbev/cleanbev.dart';
 import 'package:cleanbev/common/constants.dart';
+import 'package:cleanbev/src/asset_restore_handler.dart';
 
 Future<void> main(List<String> arguments) async {
   final CleanbevArgResults config = CleanbevArgTransform().parse(arguments);
@@ -10,8 +11,18 @@ Future<void> main(List<String> arguments) async {
     print('cleanbev: $version');
     return;
   }
-  final AssetsListParser parser = AssetsListParser(
-    config: config,
-  );
-  parser.parse();
+
+  if (config.restoreCommand != null) {
+    
+    AssetRestoreHandler restoreHandler = AssetRestoreHandler(
+      config.restoreCommand!,
+    );
+    restoreHandler.restoreAssets();
+
+  } else {
+    final AssetsListParser parser = AssetsListParser(
+      config: config,
+    );
+    parser.parse();
+  }
 }
