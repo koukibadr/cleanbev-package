@@ -29,34 +29,60 @@ class AssetRestoreHandler {
       exit(1);
     }
 
-    final assetList =
-        fileSystem.directory(command.backupPath).listSync(recursive: true);
-        
+    final assetList = _backupFolder?.listSync(recursive: true) ?? [];
+
     final assetFiles = assetList.whereType<File>().toList();
     final imageList = assetFiles.where((file) => file.isImage()).toList();
 
     if (imageList.isEmpty) {
       logSuccess(
-          'No assets found in the backup directory ${command.assetsPath}.');
+          'No assets found in the backup directory ${command.backupPath}.');
       exit(0);
     }
 
+    var keptInBackupCount = 0;
     for (var assetFile in imageList) {
-      final result = await copyAssetFileToFolder(assetFile);
+      
+      final relativePath =
+          fileSystem.path.relative(assetFile.path, from: _backupFolder!.path);
+      final destinationPath =
+          fileSystem.path.join(_assetsFolder!.path, relativePath);
+
+      if (fileSystem.typeSync(destinationPath, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        logWarning('$destinationPath already exists, $relativePath was not '
+            'restored and is kept in ${command.backupPath}.');
+        keptInBackupCount++;
+        continue;
+      }
+
+      final result = await copyAssetFileToFolder(assetFile, destinationPath);
       if (result) {
-        logSuccess('${assetFile.fileName} restored to ${command.assetsPath}.');
+        logSuccess('$relativePath restored to $destinationPath.');
       } else {
-        logError('Error while restoring${assetFile.fileName}.');
+        logError(
+            'Error while restoring $relativePath, the backup file was kept.');
         exit(1);
       }
     }
+
+    if (keptInBackupCount > 0) {
+      logWarning('$keptInBackupCount asset(s) were not restored because of '
+          'conflicts and are kept in ${command.backupPath}.');
+      exit(1);
+    }
   }
 
-  Future<bool> copyAssetFileToFolder(File asset) async {
-    final assetName = asset.fileName;
-
-    asset.copy("${_assetsFolder?.path}/$assetName");
-    asset.deleteSync();
-    return true;
+  Future<bool> copyAssetFileToFolder(File asset, String destinationPath) async {
+    try {
+      final destination = fileSystem.file(destinationPath);
+      await destination.parent.create(recursive: true);
+      await asset.copy(destination.path);
+      
+      await asset.delete();
+      return true;
+    } on FileSystemException {
+      return false;
+    }
   }
 }
