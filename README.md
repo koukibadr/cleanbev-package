@@ -67,7 +67,23 @@ You can change the output format of cleanbev scan result by providing the `--out
 4. **Confirmation**: Asks for your approval before deleting any files
 5. **Cleanup**: Removes only the assets you confirm
 
+### Backup
+
+Pass `--backup <folder>` to keep unused assets instead of deleting them:
+
+1. **Backup**: Each unused asset is moved to the backup folder without a confirmation prompt. The folder is created if it does not exist
+3. **Reporting**: Lists the backed-up assets (`Backed Assets:` in text output, `backed_up` in JSON output)
+
+### Restore
+
+Run the `restore` command to move backed-up assets back into your project:
+
+1. **Reading the backup**: Cleanbev lists the image files in the folder given by `--backup-path` (required)
+2. **Restoring**: Each file is moved back into the folder given by `--assets-path` (defaults to `assets`)
+
 ## Example Output
+
+### Delete unused assets
 
 ```
 $ dart pub global run cleanbev --assets-path assets/images
@@ -85,6 +101,30 @@ Asset assets/images/home_banner_image.jpg has not been deleted.
 
 ✓ Asset assets/images/onboarding_events.jpg is not used in the project. Do you want to delete it? · no
 Asset assets/images/onboarding_events.jpg has not been deleted.
+```
+
+### Back up unused assets
+
+Move unused assets from `assets/images` into a `backup` folder:
+
+```
+$ dart pub global run cleanbev --assets-path assets/images --backup backup
+
+Backed Assets:
+- assets/images/download_image-car.jpeg
+- assets/images/onboarding_events.jpg
+Total: 2
+```
+
+### Restore backed-up assets
+
+Move the assets in `backup` back into `assets/images`:
+
+```
+$ dart pub global run cleanbev restore --backup-path backup --assets-path assets/images
+
+download_image-car.jpeg restored to assets/images/download_image-car.jpeg.
+onboarding_events.jpg restored to assets/images/onboarding_events.jpg.
 ```
 
 ## Requirements

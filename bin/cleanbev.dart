@@ -13,12 +13,10 @@ Future<void> main(List<String> arguments) async {
   }
 
   if (config.restoreCommand != null) {
-    
     AssetRestoreHandler restoreHandler = AssetRestoreHandler(
       config.restoreCommand!,
     );
     restoreHandler.restoreAssets();
-
   } else {
     final AssetsListParser parser = AssetsListParser(
       config: config,

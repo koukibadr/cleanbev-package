@@ -1,3 +1,11 @@
+## 1.2.0
+
+### Features
+
+- Added `--backup <folder>` option to move unused assets into a backup folder instead of hard delete.
+- Added `restore` command (`cleanbev restore --backup-path <folder> --assets-path <folder>`) to move backed-up assets back into the assets folder.
+- Text and JSON output now report backed-up assets (`Backed Assets:` / `backed_up`) when `--backup` is used.
+
 ## 1.1.1
 
 ### Improvement

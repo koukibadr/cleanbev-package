@@ -42,7 +42,6 @@ class AssetRestoreHandler {
 
     var keptInBackupCount = 0;
     for (var assetFile in imageList) {
-      
       final relativePath =
           fileSystem.path.relative(assetFile.path, from: _backupFolder!.path);
       final destinationPath =
@@ -78,7 +77,7 @@ class AssetRestoreHandler {
       final destination = fileSystem.file(destinationPath);
       await destination.parent.create(recursive: true);
       await asset.copy(destination.path);
-      
+
       await asset.delete();
       return true;
     } on FileSystemException {
